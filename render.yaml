@@ -1,0 +1,20 @@
+# Free 1-Click Cloud Deployment Blueprint (Render Free Tier)
+# Connect https://github.com/Vikas-dubey-kumar/Google-sprint-4-hackthon on render.com -> Blueprints
+services:
+  - type: web
+    name: dukaansahayak-ai
+    runtime: docker
+    plan: free
+    autoDeploy: true
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 8080
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: FIREBASE_PROJECT_ID
+        sync: false

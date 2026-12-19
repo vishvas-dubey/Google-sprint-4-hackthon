@@ -1,0 +1,15 @@
+{
+  "name": "dukaansahayak-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Multilingual AI platform for small Indian shopkeepers combining DukaanDost and JanSahayak.",
+  "scripts": {
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build:client": "npm --prefix client run build",
+    "build:server": "npm --prefix server run build",
+    "build": "npm run build:client && npm run build:server",
+    "start": "npm --prefix server run start",
+    "typecheck": "npm --prefix server run typecheck && npm --prefix client run typecheck"
+  }
+}

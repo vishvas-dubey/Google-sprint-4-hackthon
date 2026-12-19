@@ -1,0 +1,77 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function ownsShop(shopId) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/shops/$(shopId)) &&
+        get(/databases/$(database)/documents/shops/$(shopId)).data.ownerId == request.auth.uid;
+    }
+
+    // Users can only read/write their own user profile
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    // Shops: strictly owned by ownerId
+    match /shops/{shopId} {
+      allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow read, update, delete: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
+    // Shop-scoped collections: cannot be accessed across shops
+    match /products/{productId} {
+      allow read, update, delete: if ownsShop(resource.data.shopId);
+      allow create: if ownsShop(request.resource.data.shopId);
+    }
+
+    match /suppliers/{supplierId} {
+      allow read, update, delete: if ownsShop(resource.data.shopId);
+      allow create: if ownsShop(request.resource.data.shopId);
+    }
+
+    match /invoices/{invoiceId} {
+      allow read, update, delete: if ownsShop(resource.data.shopId);
+      allow create: if ownsShop(request.resource.data.shopId);
+    }
+
+    match /sales/{saleId} {
+      allow read, update, delete: if ownsShop(resource.data.shopId);
+      allow create: if ownsShop(request.resource.data.shopId);
+    }
+
+    match /purchaseOrders/{poId} {
+      allow read, update, delete: if ownsShop(resource.data.shopId);
+      allow create: if ownsShop(request.resource.data.shopId);
+    }
+
+    match /eligibilitySessions/{sessionId} {
+      allow read, update, delete: if ownsShop(resource.data.shopId);
+      allow create: if ownsShop(request.resource.data.shopId);
+    }
+
+    match /documents/{docId} {
+      allow read, update, delete: if ownsShop(resource.data.shopId);
+      allow create: if ownsShop(request.resource.data.shopId);
+    }
+
+    match /conversations/{conversationId} {
+      allow read, update, delete: if ownsShop(resource.data.shopId);
+      allow create: if ownsShop(request.resource.data.shopId);
+    }
+
+    // Public read-only verified government schemes
+    match /schemes/{schemeId} {
+      allow read: if true;
+      allow write: if false; // Managed server-side only
+    }
+  }
+}
