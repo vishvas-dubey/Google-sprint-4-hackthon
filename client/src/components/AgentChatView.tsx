@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Bot, Send, Sparkles, User, Wrench } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
 import { apiPost } from '../lib/api';
 import { TRANSLATIONS } from '../lib/i18n';
 import type { Language } from '../types';
@@ -123,9 +124,9 @@ export const AgentChatView: React.FC<Props> = ({ language, onDataChanged }) => {
               </div>
             )}
             <div
-              className={`max-w-[80%] rounded-2xl px-4 py-3 text-sm whitespace-pre-wrap ${
+              className={`max-w-[80%] rounded-2xl px-4 py-3 text-sm ${
                 m.role === 'user'
-                  ? 'bg-navy-900 text-white'
+                  ? 'bg-navy-900 text-white whitespace-pre-wrap'
                   : 'bg-slate-100 text-slate-800'
               }`}
             >
@@ -144,7 +145,13 @@ export const AgentChatView: React.FC<Props> = ({ language, onDataChanged }) => {
                   ))}
                 </div>
               )}
-              {m.text}
+              {m.role === 'model' ? (
+                <div className="prose prose-sm prose-slate max-w-none prose-p:leading-relaxed prose-a:text-saffron-600 prose-a:no-underline hover:prose-a:underline">
+                  <ReactMarkdown>{m.text}</ReactMarkdown>
+                </div>
+              ) : (
+                m.text
+              )}
             </div>
             {m.role === 'user' && (
               <div className="w-8 h-8 rounded-full bg-navy-900 text-white flex items-center justify-center shrink-0">
