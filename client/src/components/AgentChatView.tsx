@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Bot, Send, Sparkles, User, Wrench } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { apiPost } from '../lib/api';
 import { TRANSLATIONS } from '../lib/i18n';
 import type { Language } from '../types';
@@ -147,7 +148,7 @@ export const AgentChatView: React.FC<Props> = ({ language, onDataChanged }) => {
               )}
               {m.role === 'model' ? (
                 <div className="prose prose-sm prose-slate max-w-none prose-p:leading-relaxed prose-a:text-saffron-600 prose-a:no-underline hover:prose-a:underline">
-                  <ReactMarkdown>{m.text}</ReactMarkdown>
+                  <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.text}</ReactMarkdown>
                 </div>
               ) : (
                 m.text
